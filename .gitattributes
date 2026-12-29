@@ -1,0 +1,53 @@
+# Enforce deterministic LF line endings across Linux, macOS, and Windows checkouts
+# so embedded assets (`include_str!`), generated `bindings.ts`, shell scripts, and
+# PowerShell packaging scripts are never mutated to CRLF by Windows `core.autocrlf = true`.
+* text=auto eol=lf
+
+# Explicit LF rules for source, config, script, and embedded asset formats
+*.rs text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.py text eol=lf
+*.ini text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.lock text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+LICENSE text eol=lf
+
+# Explicit binary rules (never apply EOL conversion or text diff)
+*.png binary -eol
+*.jpg binary -eol
+*.jpeg binary -eol
+*.webp binary -eol
+*.ico binary -eol
+*.icns binary -eol
+*.zip binary -eol
+*.xpi binary -eol
+*.onp binary -eol
+*.cfmp binary -eol
+*.db binary -eol
+*.db-wal binary -eol
+*.db-shm binary -eol
+*.mmdb binary -eol
+*.exe binary -eol
+*.dll binary -eol
+*.so binary -eol
+*.dylib binary -eol
+*.msi binary -eol
+*.AppImage binary -eol
+*.deb binary -eol
+*.dmg binary -eol

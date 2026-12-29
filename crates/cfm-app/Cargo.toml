@@ -1,0 +1,42 @@
+[package]
+name = "cfm-app"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+license-file.workspace = true
+publish = false
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "cfm-cli"
+path = "src/bin/cfm-cli.rs"
+
+[dependencies]
+cfm-crypto = { workspace = true }
+cfm-domain = { workspace = true }
+cfm-engine = { workspace = true }
+cfm-fingerprint = { workspace = true }
+cfm-kernel = { workspace = true }
+cfm-proxy = { workspace = true }
+cfm-storage = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+specta = { workspace = true }
+subtle = { workspace = true }
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+tracing-appender = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+zeroize = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+zip = { workspace = true }
+
+[lints]
+workspace = true

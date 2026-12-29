@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+
+# pnpm 11+/12 replaced `onlyBuiltDependencies` with `allowBuilds` (map of pkg -> bool).
+allowBuilds:
+  esbuild: true
+  "@tauri-apps/cli": true
+  "@tailwindcss/oxide": true

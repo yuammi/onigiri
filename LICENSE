@@ -1,0 +1,67 @@
+Copyright © yuammi
+
+# Onigiri 社区许可 · 1.0
+
+许可人是 Onigiri 的个人开发者（GitHub 账号 yuammi）。“你”指接受本许可的个人或组织。行使本许可授予的权利即表示接受本条款。代表组织接受时，你须有相应权限。
+
+## 1. 免费范围
+
+“软件”指附有本许可的 Onigiri 源码、程序及文档中许可人有权授权的部分。你在全球范围内获得非独占、免许可费、不可转让且不可再许可的权利，可为个人、学习研究或本组织内部业务而使用、复制、编译和修改软件。许可同时涵盖许可人可授权且为本许可允许的行为所必需的专利权利要求。
+
+## 2. 内部使用与服务
+
+营利企业、个体经营者和自由职业者均可免费自用。员工和承包人可在你的控制下仅为你使用，你对其合规负责。可以收费交付客户无法借以操作软件的工作成果。若客户自行合法获得并控制其副本，可就培训、安装和维护收费，费用不得包含软件或软件访问权。
+
+## 3. 免费分享
+
+可为非商业目的无偿分享原版或改版的源码、程序及文档。须附本许可，保留版权、许可和署名信息，并显著标明修改内容、日期和非官方身份。接收人直接按本许可取得原软件的权利。你须有权并同意按相同条款向接收人许可随附的自有修改。内部改动无需公开。
+
+## 4. 须事先取得书面商业授权
+
+不得销售、出租或有偿分发软件、修改版或其受保护部分，不得以改名、换标、白标、预装或嵌入等方式随付费产品交付。不得向外部客户收费提供软件托管、共享实例或对其核心功能的操作权，包括经网页、远程桌面、API 或其他界面提供。上述限制涵盖直接和间接对价，例如强制购买会员、课程、硬件、代理或其他服务。公开修改后的源码不免除这些限制。
+
+## 5. 保留权利
+
+许可人保留自行销售、托管、另行授权及提供专有版本的权利。本许可不授予商标或官方背书，不得冒充官方。第三方组件和素材遵循各自许可。法律允许的独立使用及你已经依法取得的其他许可权利不受影响。
+
+## 6. 期限与违约
+
+只要合规，本许可对所取得的版本持续有效。未来条款变更不追溯适用。违约须立即停止违规行为。收到书面通知后 30 日内未补救的，本许可自动终止。届时须停止依本许可使用和分发软件，且不影响合规接收人已独立取得的权利。
+
+## 7. 责任与解释
+
+在法律允许范围内，软件按现状提供，无任何保证，许可人不对间接损失、利润或数据损失负责。依法不得排除的责任除外。个别条款无效不影响其余条款。适用法律和管辖按有关法律确定。中英文不一致时，以中文为准。
+
+---
+
+# Onigiri Community License · 1.0
+
+The licensor is yuammi, the individual developer of Onigiri (https://github.com/yuammi). “You” means the individual or organization accepting these terms. You accept by exercising a right granted here. You must have authority to accept for an organization.
+
+## 1. Free use
+
+“Software” means the parts of the Onigiri source code, programs and documentation offered under this license that the licensor may license. You have a worldwide, nonexclusive, royalty-free, nontransferable, nonsublicensable right to use, copy, build and modify the Software for personal use, study, research or your own internal business. The grant includes patent claims the licensor can license that are necessary for acts permitted by this license.
+
+## 2. Internal use and services
+
+For-profit companies, sole traders and freelancers may use the Software internally for free. Staff and contractors may act solely for you under your control. You are responsible for their compliance. You may sell work results that give clients no control of the Software. You may charge for training, installation or maintenance if the client lawfully obtains and controls its own copy and the fee buys neither the Software nor access to it.
+
+## 3. Free sharing
+
+You may share original or modified source, programs and documentation free of charge for noncommercial purposes. Include these terms and preserve copyright, license and attribution notices. Clearly identify changes, their dates and unofficial status. Recipients receive rights to the original Software directly under this license. You must be entitled to and agree to license your own included changes to recipients on these same terms. Internal changes need not be published.
+
+## 4. Prior written commercial permission required
+
+You may not sell, rent or distribute for consideration the Software, modifications or protected portions, or supply them with a paid product, including by renaming, rebranding, white-labeling, preinstallation or embedding. You may not charge external customers for hosting, shared instances or control of core features through a web interface, remote desktop, API or otherwise. This covers direct and indirect consideration, including compulsory purchases of memberships, courses, hardware, proxies or other services. Publishing modified source does not waive these limits.
+
+## 5. Reserved rights
+
+The licensor reserves the right to sell, host, separately license and offer proprietary versions. No trademark rights or endorsement are granted. Do not imply official status. Third-party materials retain their licenses. Independent statutory rights and other licenses you lawfully obtained remain unaffected.
+
+## 6. Term and breach
+
+This license continues for the version received while you comply. Future changes are not retroactive. Stop violations immediately. Failure to cure within 30 days after written notice automatically terminates this license. Stop using and distributing under it on termination. Compliant recipients keep their independent rights.
+
+## 7. Liability and interpretation
+
+To the extent permitted by law, the Software is provided as is without warranties. The licensor excludes liability for indirect loss and loss of profits or data, except where liability cannot be excluded. Invalid provisions do not affect the rest. Applicable law determines governing law and jurisdiction. The Chinese text prevails in case of conflict.

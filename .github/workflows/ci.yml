@@ -1,0 +1,246 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  linux:
+    name: Linux (Ubuntu) - Rust & Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # checkout v4 initializes an empty repository before fetching.
+      - name: Match Git object format to the event commit
+        id: git-format
+        shell: bash
+        run: |
+          case "${#GITHUB_SHA}" in
+            64) echo "format=sha256" >> "$GITHUB_OUTPUT" ;;
+            40) echo "format=sha1" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Checkout repository
+        env:
+          GIT_DEFAULT_HASH: ${{ steps.git-format.outputs.format }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Check release metadata, documentation and tracked files
+        shell: bash
+        run: bash scripts/verify.sh hygiene
+
+      - name: Install Linux Tauri v2 system dependencies
+        run: |
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libxdo-dev \
+            libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev \
+            patchelf \
+            libdbus-1-dev \
+            build-essential \
+            pkg-config \
+            libssl-dev \
+            curl \
+            wget \
+            file
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Verify Linux build environment
+        run: bash scripts/check-env.sh
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check Rust workspace libraries
+        run: cargo check --locked --workspace --lib
+
+      - name: Clippy (workspace library targets)
+        run: cargo clippy --locked --workspace --lib -- -D warnings
+
+      - name: Clippy (workspace all targets)
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Run Rust workspace tests
+        run: cargo test --workspace --locked
+
+      - name: Build headless cfm-cli and onigiri-mcp binaries
+        run: cargo build --locked --bin cfm-cli --bin onigiri-mcp
+
+      - name: Smoke-test the compiled CLI bootstrap with isolated storage
+        shell: bash
+        run: |
+          PYTHONPATH=tests/e2e python3 - <<'PY'
+          import tempfile
+          import tomllib
+          from pathlib import Path
+          from harness.cli_client import CfmCliClient, resolve_cfm_cli_bin
+
+          expected = tomllib.loads(Path("brand.toml").read_text(encoding="utf-8"))["brand"]["app_id"]
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              client = CfmCliClient(resolve_cfm_cli_bin(), data_dir=root / "data", xdg_data_home=root / "xdg")
+              actual = client.exec("get_app_bootstrap")["brand"]["app_id"]
+              assert actual == expected, "CLI bootstrap returned the wrong brand"
+          PY
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck desktop frontend
+        run: pnpm --dir apps/desktop typecheck
+
+      - name: Run desktop frontend unit tests
+        run: pnpm --dir apps/desktop test
+
+      - name: Build desktop frontend
+        run: pnpm --dir apps/desktop build
+
+  windows:
+    name: Windows (x64) - Rust & Tauri Build
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      # checkout v4 initializes an empty repository before fetching.
+      - name: Match Git object format to the event commit
+        id: git-format
+        shell: bash
+        run: |
+          case "${#GITHUB_SHA}" in
+            64) echo "format=sha256" >> "$GITHUB_OUTPUT" ;;
+            40) echo "format=sha1" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Checkout repository
+        env:
+          GIT_DEFAULT_HASH: ${{ steps.git-format.outputs.format }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Test dev launcher shell isolation (Windows PowerShell 5.1)
+        shell: powershell
+        run: .\tests\launcher\dev-windows.test.ps1
+
+      - name: Test dev launcher shell isolation (PowerShell 7)
+        shell: pwsh
+        run: .\tests\launcher\dev-windows.test.ps1
+
+      - name: Test Windows package hash expectations
+        shell: pwsh
+        run: ./tests/launcher/windows-package-hash.test.ps1
+
+      - name: Check Rust workspace on Windows
+        run: cargo check --workspace --locked
+
+      - name: Run Rust workspace tests on Windows
+        run: cargo test --workspace --locked
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build desktop frontend
+        run: pnpm --dir apps/desktop build
+
+      - name: Build and stage onigiri-mcp sidecar binary
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          cargo build --locked --release --bin onigiri-mcp
+          $binDir = "apps/desktop/src-tauri/binaries"
+          New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+          Copy-Item -LiteralPath "target/release/onigiri-mcp.exe" -Destination (Join-Path $binDir "onigiri-mcp-x86_64-pc-windows-msvc.exe") -Force
+
+      - name: Build Tauri Windows desktop bundle
+        run: pnpm --dir apps/desktop tauri build --config src-tauri/tauri.sidecar.conf.json
+
+      - name: Read package version
+        shell: pwsh
+        run: |
+          $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-zA-Z.-]+)?\z') { throw 'Invalid version' }
+          "RELEASE_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Stage NSIS installer and package portable ZIP
+        shell: pwsh
+        run: ./scripts/stage-windows.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Verify portable ZIP and SHA256SUMS.txt
+        shell: pwsh
+        run: ./scripts/verify-windows.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Test installation, first launch, portable storage and removal
+        shell: pwsh
+        timeout-minutes: 8
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./scripts/smoke-windows.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Save tested packages in private Actions artifacts
+        if: github.event.repository.private && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-x64-ci-${{ env.RELEASE_VERSION }}
+          path: |
+            dist-release/onigiri-${{ env.RELEASE_VERSION }}-windows-x64-setup.exe
+            dist-release/onigiri-${{ env.RELEASE_VERSION }}-windows-x64-portable.zip
+            dist-release/SHA256SUMS.txt
+          retention-days: 14
+          if-no-files-found: error

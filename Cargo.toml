@@ -1,0 +1,148 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/cfm-domain",
+    "crates/cfm-crypto",
+    "crates/cfm-storage",
+    "crates/cfm-kernel",
+    "crates/cfm-proxy",
+    "crates/cfm-fingerprint",
+    "crates/cfm-engine",
+    "crates/cfm-app",
+    "crates/cfm-api",
+    "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "1.0.0-beta.1"
+edition = "2021"
+rust-version = "1.89"
+license-file = "LICENSE"
+repository = "https://github.com/yuammi/onigiri"
+authors = ["yuammi"]
+
+[workspace.dependencies]
+# Internal workspace crates
+cfm-domain = { path = "crates/cfm-domain" }
+cfm-crypto = { path = "crates/cfm-crypto" }
+cfm-storage = { path = "crates/cfm-storage" }
+cfm-kernel = { path = "crates/cfm-kernel" }
+cfm-proxy = { path = "crates/cfm-proxy" }
+cfm-fingerprint = { path = "crates/cfm-fingerprint" }
+cfm-engine = { path = "crates/cfm-engine" }
+cfm-app = { path = "crates/cfm-app" }
+cfm-api = { path = "crates/cfm-api" }
+
+# Async & Traits (zero features on tokio at workspace level so cfm-domain stays pure/zero-IO)
+tokio = { version = "1.54", default-features = false }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+async-trait = "0.1"
+
+# Serialization & IPC Schema
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+prost = { version = "0.14", default-features = false, features = ["std", "derive"] }
+specta = { version = "=2.0.0-rc.28", features = ["derive", "chrono", "uuid", "serde_json"] }
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+specta-typescript = "0.0.15"
+
+# Tauri v2 Desktop Runtime & Least-Privilege Plugins (NEVER rustls-tls)
+tauri = { version = "2", features = ["specta"] }
+tauri-build = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+
+# Error Handling & Diagnostics
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+
+# Core Identifiers, Time, URLs & Encoding
+uuid = { version = "1.29", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+url = { version = "2.5", features = ["serde"] }
+data-encoding = "2.11"
+
+# Storage (SQLite WAL + Online Backup)
+rusqlite = { version = "0.43", features = ["bundled", "backup"] }
+
+# Cryptography & OS Keystore (aligned on digest 0.11 / aead 0.6 / zeroize 1.9)
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "getrandom", "zeroize"] }
+aead-stream = { version = "0.6", default-features = false, features = ["alloc"] }
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+hmac = { version = "0.13", features = ["zeroize"] }
+sha1 = { version = "0.11", default-features = false, features = ["zeroize"] }
+sha2 = { version = "0.11", default-features = false, features = ["zeroize"] }
+subtle = "2.6"
+zeroize = { version = "1.9", features = ["derive"] }
+getrandom = "0.4"
+keyring = "4.2"
+
+# HTTP / Native TLS / Archives / Offline GeoIP (NEVER rustls-tls or aws-lc-rs)
+bytes = "1.12"
+http = "1.6"
+http-body-util = "0.1"
+hyper = { version = "1.13", default-features = false, features = ["client", "http1", "server"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "charset", "http2", "json", "stream", "socks", "system-proxy"] }
+native-tls = "0.2"
+tokio-native-tls = "0.3"
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake"] }
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+tar = "0.4"
+ruzstd = { version = "0.9", default-features = false, features = ["std"] }
+maxminddb = "0.33"
+
+# Process supervision and taskbar integration (Windows bindings only under cfg(windows))
+libc = "0.2"
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+# Typed COM property stores and owned PROPVARIANTs for per-window AppUserModelID.
+windows = { version = "0.62.2", features = [
+    "Win32_Storage_EnhancedStorage",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+] }
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# Testing
+tempfile = "3.27"
+
+[workspace.lints.cargo]
+# Pre-pinned dependencies consumed as M2-M4 crates land in the workspace.
+unused_workspace_dependencies = "allow"
+
+# Accelerate CPU-bound crypto/archive primitives in dev & test profiles (~10-15x faster
+# Argon2id / ONIP v2 / .tar.zst tests without deleting or weakening a single security test).
+[profile.dev.package.argon2]
+opt-level = 2
+
+[profile.dev.package.chacha20poly1305]
+opt-level = 2
+
+[profile.dev.package.sha2]
+opt-level = 2
+
+[profile.dev.package.sha1]
+opt-level = 2
+
+[profile.dev.package.ruzstd]
+opt-level = 2
+
+[profile.dev.package.flate2]
+opt-level = 2
+
+[profile.dev.package.zlib-rs]
+opt-level = 2

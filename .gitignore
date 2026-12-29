@@ -1,0 +1,75 @@
+# Local workspace files
+.agents/
+PROJECT.md
+TEST_INFRA.md
+TEST_READY.md
+
+# === Rust / Cargo ===
+/target/
+target/
+**/*.rs.bk
+*.pdb
+
+# === Node / pnpm / Frontend ===
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.local
+*.tsbuildinfo
+
+# === Tauri ===
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/schemas/
+apps/desktop/src-tauri/binaries/
+
+# === Runtime Data, Databases, GeoIP, Kernels & Secrets ===
+*.db*
+vault.key
+vault.meta.json
+.vault.lock
+portable.flag
+/data/
+/geoip/*.mmdb
+*.mmdb
+/kernels/
+/profiles/
+/trash/
+/logs/
+*.onp
+*.cfmp
+
+# === Environment & Secrets ===
+.env
+.env.*
+!.env.example
+
+# === OS & IDE ===
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# === Python / E2E Test Caches ===
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# === Local Release Packaging Output ===
+/dist-release/
+
+# Private material and local signing credentials
+*.bundle
+*.pem
+*.pfx
+*.key
+*.p12
+*.sqlite*
+*.log

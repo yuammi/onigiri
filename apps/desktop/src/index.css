@@ -1,0 +1,1076 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@custom-variant short {
+  @media (max-height: 600px) {
+    @slot;
+  }
+}
+
+@theme inline {
+  --color-bg-canvas: var(--bg-canvas);
+  --color-bg-primary: var(--bg-canvas);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-surface-subtle: var(--bg-surface-subtle);
+  --color-bg-surface-hover: var(--bg-surface-hover);
+  --color-bg-surface-active: var(--bg-surface-active);
+
+  --color-border-hairline: var(--border-hairline);
+  --color-border-strong: var(--border-strong);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+
+  --color-cta-primary-bg: var(--cta-primary-bg);
+  --color-cta-primary-hover: var(--cta-primary-hover);
+  --color-cta-primary-text: var(--cta-primary-text);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-text: var(--accent-text);
+
+  --color-status-ok: var(--status-ok);
+  --color-status-ok-bg: var(--status-ok-bg);
+  --color-status-ok-border: var(--status-ok-border);
+
+  --color-status-warn: var(--status-warn);
+  --color-status-warn-bg: var(--status-warn-bg);
+  --color-status-warn-border: var(--status-warn-border);
+
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-border: var(--status-danger-border);
+
+  --color-status-idle: var(--status-idle);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-popover: var(--shadow-popover);
+}
+
+@layer components {
+  .cfm-segments {
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9999px;
+    background: var(--surface-sheen), var(--tint-subtle);
+    box-shadow: inset 0 0 0 1px var(--border-hairline);
+  }
+
+  .cfm-segments > :is(button, label) {
+    min-height: var(--control-sm);
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-size-adjust: from-font;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html:lang(zh),
+  html:lang(zh) body {
+    line-height: 1.6;
+  }
+
+  @supports not (font-size-adjust: from-font) {
+    .font-mono {
+      font-size: 0.94em;
+    }
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border-hairline);
+  }
+
+  :root,
+  [data-theme="light"] {
+    --focus-outline: color-mix(in oklab, var(--accent) 80%, transparent);
+    --avatar-platform-mix: 82%;
+    --avatar-platform-border-mix: 24%;
+  }
+
+  [data-theme="dark"],
+  .dark {
+    --focus-outline: color-mix(in oklab, var(--accent) 82%, transparent);
+    --avatar-platform-mix: 60%;
+    --avatar-platform-border-mix: 28%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-outline);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitem"],
+  [role="option"],
+  [role="tab"],
+  [role="switch"] {
+    cursor: pointer;
+  }
+
+  /* Clean neutral desktop scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    * {
+      scrollbar-width: auto;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 9999px;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+  }
+}
+
+.table-container {
+  container-type: inline-size;
+}
+
+@container (max-width: 640px) {
+  .table-container table th,
+  .table-container table td {
+    padding-inline: 6px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@supports not (scrollbar-color: auto) {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-variant-ligatures: none;
+  font-feature-settings: "zero" 0, "calt" 0;
+}
+
+/* ============================================================================
+ * Tactile Native Surface Primitives (oklab alpha tints + floating shadows)
+ * ============================================================================ */
+
+.shadow-popover {
+  box-shadow: var(--shadow-popover);
+}
+
+/* CSS zoom leaves viewport media queries at the unscaled window width. */
+.cfm-titlebar {
+  container: titlebar / inline-size;
+}
+
+.cfm-statusbar {
+  container: statusbar / inline-size;
+}
+
+@container titlebar (width < 720px) {
+  .cfm-floating-nav button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+
+  .cfm-window-tools kbd {
+    display: none;
+  }
+}
+
+@container titlebar (width < 560px) {
+  .cfm-floating-nav .cfm-nav-icon {
+    display: block;
+  }
+
+  .cfm-window-controls button {
+    width: 30px;
+  }
+
+  .cfm-window-tools button {
+    width: 26px;
+    padding: 0;
+  }
+
+  .cfm-window-tools > span {
+    width: 0;
+  }
+}
+
+.cfm-floating-nav {
+  box-shadow: inset 0 0 0 1px var(--border-hairline), 0 4px 10px -6px var(--border-strong);
+}
+
+.cfm-pill-lifted {
+  background-image: var(--surface-sheen);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-pill);
+}
+
+button.cfm-pill-lifted:hover:not(:disabled) {
+  background-color: var(--bg-surface-hover);
+}
+
+/* Dark track and surface colors can be nearly identical on a continuous canvas. */
+:where([data-theme="dark"], .dark) :is(
+  :is([aria-current], [aria-pressed="true"]) > .cfm-pill-lifted,
+  [data-selection-pill].cfm-pill-lifted,
+  .cfm-pill-lifted:has(> input[type="radio"]:checked)
+) {
+  background-color: color-mix(in oklab, var(--text-primary) 12%, var(--bg-surface));
+}
+
+.cfm-cta-shadow {
+  box-shadow: var(--shadow-cta);
+}
+
+.cfm-tint-subtle {
+  background-color: var(--tint-subtle);
+}
+
+.cfm-tint-soft {
+  background-color: var(--tint-hover);
+}
+
+.cfm-settings-card {
+  background-color: color-mix(in oklab, var(--bg-surface) 60%, var(--tint-card));
+  box-shadow: 0 0 0 1px var(--border-hairline), 0 4px 12px -8px var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+/* Frosted translucent floating material (dialogs, popovers, dropdowns, toasts) */
+.cfm-material {
+  background-color: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
+}
+
+/* Dialogs stay crisp & high-contrast so borderless soft-filled fields read cleanly */
+.cfm-dialog.cfm-material {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(var(--bg-surface), var(--bg-canvas) 65%);
+}
+
+.cfm-material-popover {
+  background-color: color-mix(in oklab, var(--bg-surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.cfm-scrim-blur {
+  background-color: var(--backdrop-scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cfm-material,
+  .cfm-dialog.cfm-material,
+  .cfm-material-popover {
+    background-color: var(--bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .cfm-scrim-blur {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ============================================================================
+ * Borderless Rounded-Pill Data Tables (zero harsh horizontal rules between rows)
+ * ============================================================================ */
+
+.cfm-data-table {
+  border-collapse: separate;
+  border-spacing: 0 2px;
+}
+
+.cfm-data-table > thead > tr > th {
+  background-color: var(--tint-header);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cfm-data-table > thead > tr > th:first-child {
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+}
+
+.cfm-data-table > thead > tr > th:last-child {
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.cfm-data-table > tbody > tr[data-table-row] > td {
+  transition: background-color 120ms var(--ease-out-expo);
+}
+
+.cfm-data-table > tbody > tr[data-table-row] > td:first-child {
+  border-top-left-radius: var(--radius-md);
+  border-bottom-left-radius: var(--radius-md);
+}
+
+.cfm-data-table > tbody > tr[data-table-row] > td:last-child {
+  border-top-right-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+}
+
+.cfm-data-table > tbody > tr[data-table-row]:hover > td,
+.cfm-data-table > tbody > tr[data-table-row]:focus-within > td,
+.cfm-data-table > tbody > tr[data-table-row]:has([aria-expanded="true"]) > td {
+  background-color: var(--tint-subtle);
+}
+
+.cfm-data-table > tbody > tr[data-table-row]:focus-visible {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+
+.cfm-data-table > tbody > tr[data-table-row][data-running="true"] > td {
+  background-color: var(--tint-subtle);
+}
+
+.cfm-data-table > tbody > tr[data-table-row][data-running="true"]:hover > td {
+  background-color: var(--tint-hover);
+}
+
+.cfm-data-table > tbody > tr[data-table-row][data-selected="true"] > td {
+  background-color: var(--tint-active);
+}
+
+/* ============================================================================
+ * Studio Floating Cards, Wells, Sculpted Pills & Highlight Flash
+ * ============================================================================ */
+
+.cfm-studio-card {
+  background-color: var(--bg-surface);
+  box-shadow:
+    0 5px 10px -5px rgba(71, 41, 18, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 0 0 1px var(--border-hairline);
+  transition:
+    transform 185ms var(--ease-out-expo),
+    box-shadow 180ms ease-out,
+    background-color 140ms ease-out;
+}
+
+.cfm-studio-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 28px -12px rgba(71, 41, 18, 0.19),
+    0 2px 6px rgba(71, 41, 18, 0.06),
+    0 0 0 1px var(--border-strong);
+}
+
+.cfm-studio-card:focus-visible {
+  outline: 2px solid var(--focus-outline);
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .cfm-studio-card,
+.dark .cfm-studio-card {
+  box-shadow:
+    0 10px 26px -14px rgba(0, 0, 0, 0.7),
+    0 0 0 1px var(--border-hairline),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .cfm-studio-card:hover,
+.dark .cfm-studio-card:hover {
+  box-shadow:
+    0 16px 34px -14px rgba(0, 0, 0, 0.84),
+    0 0 0 1px var(--border-strong),
+    inset 0 1px 0 rgba(255, 255, 255, 0.085);
+}
+
+/* Keep selection visible through hover and the dark theme's raised card shadow. */
+.cfm-studio-card[data-selected="true"] {
+  background-color: color-mix(in oklab, var(--text-primary) 5%, var(--bg-surface));
+  outline: 2px solid color-mix(in oklab, var(--text-primary) 72%, transparent);
+  outline-offset: -1px;
+}
+
+.cfm-studio-card[data-selected="true"]:focus-visible {
+  outline-offset: 2px;
+}
+
+.cfm-studio-well {
+  background-color: var(--tint-subtle);
+}
+
+.cfm-studio-dock {
+  background-color: color-mix(in oklab, var(--bg-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
+  box-shadow:
+    0 16px 40px -10px rgba(71, 41, 18, 0.22),
+    0 4px 12px -2px rgba(71, 41, 18, 0.08),
+    0 0 0 1px var(--border-hairline),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="dark"] .cfm-studio-dock,
+.dark .cfm-studio-dock {
+  box-shadow:
+    0 20px 46px -10px rgba(0, 0, 0, 0.78),
+    0 0 0 1px var(--border-strong),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cfm-cta-sculpted {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, #ffffff 14%, var(--cta-primary-bg)) 0%,
+    var(--cta-primary-bg) 100%
+  );
+  color: var(--cta-primary-text);
+  box-shadow: var(--shadow-cta);
+}
+
+.cfm-cta-sculpted:hover:not(:disabled) {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, #ffffff 20%, var(--cta-primary-hover)) 0%,
+    var(--cta-primary-hover) 100%
+  );
+}
+
+@keyframes cfmRowFlash {
+  0% {
+    background-color: color-mix(in oklab, var(--accent) 16%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.cfm-flash-overlay {
+  animation: cfmRowFlash 900ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfm-studio-card {
+    transition: box-shadow 120ms ease-out;
+  }
+  .cfm-studio-card:hover {
+    transform: none;
+  }
+  .cfm-flash-overlay {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cfm-studio-dock {
+    background-color: var(--bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cfm-studio-card,
+  .cfm-studio-dock {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Hover-reveal secondary row controls (also visible on keyboard focus & touch devices) */
+.cfm-row-reveal {
+  opacity: 0;
+  transform: translate3d(3px, 0, 0);
+  transition:
+    opacity 130ms var(--ease-out-expo),
+    transform 150ms var(--ease-out-expo);
+}
+
+tr[data-table-row]:hover .cfm-row-reveal,
+tr[data-table-row]:focus-within .cfm-row-reveal,
+tr[data-table-row]:has([aria-expanded="true"]) .cfm-row-reveal,
+.cfm-studio-card:hover .cfm-row-reveal,
+.cfm-studio-card:focus-within .cfm-row-reveal,
+.cfm-studio-card:has([aria-expanded="true"]) .cfm-row-reveal,
+.cfm-row-reveal:focus-visible,
+.cfm-row-reveal[aria-expanded="true"],
+.cfm-row-reveal:has([aria-expanded="true"]),
+.cfm-row-reveal[aria-busy="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (hover: none) {
+  .cfm-row-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================================
+ * Scroll-Edge Alpha Feathering (only activates when content actually overflows)
+ * ============================================================================ */
+
+.cfm-scroll-fade {
+  scrollbar-gutter: stable;
+  --cfm-top-mask: black;
+  --cfm-bottom-mask: black;
+  --scroll-fade-top-offset: 0px;
+  --scroll-fade-size: 8px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0,
+    black var(--scroll-fade-top-offset),
+    var(--cfm-top-mask) var(--scroll-fade-top-offset),
+    black calc(var(--scroll-fade-top-offset) + var(--scroll-fade-size)),
+    black calc(100% - var(--scroll-fade-size)),
+    var(--cfm-bottom-mask)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black 0,
+    black var(--scroll-fade-top-offset),
+    var(--cfm-top-mask) var(--scroll-fade-top-offset),
+    black calc(var(--scroll-fade-top-offset) + var(--scroll-fade-size)),
+    black calc(100% - var(--scroll-fade-size)),
+    var(--cfm-bottom-mask)
+  );
+}
+
+.cfm-scroll-fade[data-fade-top="true"] {
+  --cfm-top-mask: transparent;
+}
+
+.cfm-scroll-fade[data-fade-bottom="true"] {
+  --cfm-bottom-mask: transparent;
+}
+
+/* Compact rows keep all settings reachable without a horizontal wheel. */
+.cfm-settings-nav {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@container (width < 835px) {
+  .cfm-settings-nav:lang(en) {
+    display: grid;
+    width: 100%;
+    border-radius: var(--radius-lg);
+  }
+}
+@container (width < 590px) {
+  .cfm-settings-nav {
+    display: grid;
+    width: 100%;
+    border-radius: var(--radius-lg);
+  }
+  .cfm-settings-nav > button {
+    white-space: normal;
+    height: auto;
+    line-height: 1.4;
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Keep the import actions visible before spending space on artwork. */
+@container extensions (height < 400px) or ((height < 500px) and (width < 880px)) {
+  [data-illustration="extensions"] {
+    display: none;
+  }
+}
+
+.cfm-distinct-name {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cfm-distinct-name > [data-part]::before {
+  content: attr(data-part);
+  white-space: pre;
+}
+
+/* Radix positions the fixed wrapper in viewport pixels. Apply the CSS zoom
+ * fallback inside menus and popovers so their placement is not scaled twice. */
+[data-radix-popper-content-wrapper]:has(> :is(.cfm-bounded-popover, .cfm-dropdown-menu, .cfm-context-menu, .cfm-select-menu, .cfm-tooltip)) {
+  zoom: calc(1 / var(--cfm-css-zoom, 1));
+}
+
+.cfm-context-menu {
+  zoom: var(--cfm-css-zoom, 1);
+  transform-origin: var(--radix-context-menu-content-transform-origin);
+  --available-width: calc(var(--radix-context-menu-content-available-width) / var(--cfm-css-zoom, 1));
+  min-width: min(var(--menu-width, 204px), var(--available-width));
+  max-width: min(var(--menu-max-width, 280px), var(--available-width));
+  max-height: calc(var(--radix-context-menu-content-available-height) / var(--cfm-css-zoom, 1));
+}
+
+.cfm-select-menu {
+  --available-width: calc(var(--radix-select-content-available-width) / var(--cfm-css-zoom, 1));
+  min-width: min(8rem, var(--available-width));
+  max-width: var(--available-width);
+  max-height: min(18rem, calc(var(--radix-select-content-available-height) / var(--cfm-css-zoom, 1)));
+}
+
+.cfm-context-menu, .cfm-dropdown-menu, .cfm-bounded-popover, .cfm-select-menu {
+  overscroll-behavior: contain;
+}
+
+.cfm-select-menu,
+.cfm-tooltip {
+  zoom: var(--cfm-css-zoom, 1);
+}
+
+.cfm-dropdown-menu {
+  zoom: var(--cfm-css-zoom, 1);
+  max-height: min(var(--menu-max-height, 360px), calc(var(--radix-dropdown-menu-content-available-height) / var(--cfm-css-zoom, 1)));
+  max-width: min(280px, calc(var(--radix-dropdown-menu-content-available-width) / var(--cfm-css-zoom, 1)));
+}
+
+.cfm-bounded-popover {
+  zoom: var(--cfm-css-zoom, 1);
+  --popover-height: calc(var(--radix-popover-content-available-height) / var(--cfm-css-zoom, 1));
+  max-height: var(--popover-height);
+  max-width: calc(var(--radix-popover-content-available-width) / var(--cfm-css-zoom, 1));
+}
+
+.cfm-proxy-picker {
+  --picker-height: min(440px, var(--popover-height));
+  max-height: var(--picker-height);
+}
+
+/* ============================================================================
+ * Theme changes expand from the active control. Keyboard commands fall back to a fade.
+ * ============================================================================ */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cfm-theme-reveal {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
+}
+
+:root[data-theme-reveal]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-reveal]::view-transition-new(root) {
+  animation: cfm-theme-reveal 360ms cubic-bezier(.35, .15, .35, 1) both;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+ * Forced Colors Mode (Windows High Contrast accessibility safety net)
+ * ============================================================================ */
+
+@media (prefers-contrast: more) {
+  .cfm-field {
+    border-color: var(--border-strong);
+  }
+}
+
+@media (forced-colors: active) {
+  .cfm-settings-card,
+  .cfm-pill-lifted,
+  .cfm-field {
+    border: 1px solid CanvasText;
+  }
+
+  .cfm-data-table > tbody > tr[data-table-row]:hover > td {
+    outline: 1px solid Highlight;
+  }
+
+  :focus-visible,
+  .cfm-studio-card:focus-visible,
+  .cfm-data-table > tbody > tr[data-table-row]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .cfm-data-table > tbody > tr[data-table-row]:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* ============================================================================
+ * Crisp Desktop Motion Primitives (compositor-only, spring-tuned)
+ * ============================================================================ */
+
+@keyframes cfm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cfm-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cfm-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cfm-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.975);
+  }
+}
+
+@keyframes cfm-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cfm-sheet-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+}
+
+@keyframes cfm-pop-from-top {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cfm-pop-from-bottom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cfm-pop-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cfm-pop-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(4px, 0, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cfm-pop-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes cfm-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cfm-view-in {
+  from {
+    opacity: 0.94;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cfm-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cfm-switch-thumb {
+  width: 16px;
+  transform: translate3d(0, 0, 0);
+}
+
+.cfm-switch-thumb[data-state="checked"] {
+  transform: translate3d(16px, 0, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cfm-overlay[data-state="open"] {
+    animation: cfm-fade-in 140ms ease-out both;
+  }
+  .cfm-overlay[data-state="closed"] {
+    animation: cfm-fade-out 100ms ease-in both;
+  }
+
+  .cfm-dialog[data-state="open"] {
+    animation: cfm-dialog-in 220ms var(--ease-out-expo) both;
+  }
+  .cfm-dialog[data-state="closed"] {
+    animation: cfm-dialog-out 105ms var(--ease-in-soft) both;
+  }
+
+  .cfm-sheet[data-state="open"] {
+    animation: cfm-sheet-in var(--dur-slide) var(--ease-out-expo) both;
+  }
+  .cfm-sheet[data-state="closed"] {
+    animation: cfm-sheet-out 115ms var(--ease-in-soft) both;
+  }
+
+  .cfm-popover[data-state="open"],
+  .cfm-popover[data-state="delayed-open"],
+  .cfm-popover[data-state="instant-open"] {
+    animation: cfm-pop-from-top var(--dur-popup) var(--ease-out-expo) both;
+  }
+  .cfm-popover[data-side="top"][data-state="open"],
+  .cfm-popover[data-side="top"][data-state="delayed-open"],
+  .cfm-popover[data-side="top"][data-state="instant-open"] {
+    animation-name: cfm-pop-from-bottom;
+  }
+  .cfm-popover[data-side="left"][data-state="open"],
+  .cfm-popover[data-side="left"][data-state="delayed-open"],
+  .cfm-popover[data-side="left"][data-state="instant-open"] {
+    animation-name: cfm-pop-from-right;
+  }
+  .cfm-popover[data-side="right"][data-state="open"],
+  .cfm-popover[data-side="right"][data-state="delayed-open"],
+  .cfm-popover[data-side="right"][data-state="instant-open"] {
+    animation-name: cfm-pop-from-left;
+  }
+  .cfm-popover[data-state="closed"] {
+    animation: cfm-pop-out 90ms var(--ease-in-soft) both;
+  }
+
+  .cfm-tooltip[data-state="delayed-open"],
+  .cfm-tooltip[data-state="instant-open"],
+  .cfm-tooltip[data-state="open"] {
+    animation: cfm-pop-from-top var(--dur-fast) var(--ease-out-expo) both;
+  }
+  .cfm-tooltip[data-side="top"][data-state="delayed-open"],
+  .cfm-tooltip[data-side="top"][data-state="instant-open"],
+  .cfm-tooltip[data-side="top"][data-state="open"] {
+    animation-name: cfm-pop-from-bottom;
+  }
+  .cfm-tooltip[data-side="left"][data-state="delayed-open"],
+  .cfm-tooltip[data-side="left"][data-state="instant-open"],
+  .cfm-tooltip[data-side="left"][data-state="open"] {
+    animation-name: cfm-pop-from-right;
+  }
+  .cfm-tooltip[data-side="right"][data-state="delayed-open"],
+  .cfm-tooltip[data-side="right"][data-state="instant-open"],
+  .cfm-tooltip[data-side="right"][data-state="open"] {
+    animation-name: cfm-pop-from-left;
+  }
+  .cfm-tooltip[data-state="closed"] {
+    animation: cfm-fade-out 75ms var(--ease-in-soft) both;
+  }
+
+  .cfm-count {
+    animation: cfm-fade-in var(--dur-popup) var(--ease-out-expo) both;
+  }
+
+  .cfm-toast {
+    animation: cfm-toast-in var(--dur-feedback) var(--ease-out-expo) both;
+  }
+
+  .cfm-view-enter {
+    animation: cfm-view-in 150ms var(--ease-out-expo) both;
+  }
+
+  .cfm-press {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out-expo);
+  }
+  .cfm-press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .cfm-switch-thumb {
+    transition:
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease-out;
+  }
+
+  [data-pressed="true"] > .cfm-switch-thumb {
+    width: 20px;
+  }
+
+  [data-pressed="true"] > .cfm-switch-thumb[data-state="checked"] {
+    transform: translate3d(12px, 0, 0);
+  }
+
+  .cfm-spin-slow {
+    animation: cfm-spin-slow 1.15s linear infinite;
+  }
+
+  .cfm-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 5px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--text-primary) 0%,
+      var(--text-primary) var(--range-pct, 0%),
+      var(--border-hairline) var(--range-pct, 0%),
+      var(--border-hairline) 100%
+    );
+    cursor: pointer;
+    outline: none;
+  }
+
+  .cfm-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 9999px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  }
+
+  .cfm-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .cfm-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--tint-hover), 0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+
+  .cfm-range::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 9999px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  }
+}

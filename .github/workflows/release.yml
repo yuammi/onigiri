@@ -1,0 +1,266 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional release tag (e.g. v1.0.0-beta.1). Leave empty for dry-run build without creating a GitHub Release.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  release-windows:
+    name: Build & Package Windows x64 (NSIS + Portable)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      # checkout v4 initializes an empty repository before fetching.
+      - name: Match Git object format to the event commit
+        id: git-format
+        shell: bash
+        run: |
+          case "${#GITHUB_SHA}" in
+            64) echo "format=sha256" >> "$GITHUB_OUTPUT" ;;
+            40) echo "format=sha1" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Checkout repository
+        env:
+          GIT_DEFAULT_HASH: ${{ steps.git-format.outputs.format }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Resolve release tag and version
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+
+          $eventName = if ($null -ne $env:EVENT_NAME) { [string]$env:EVENT_NAME } else { '' }
+          $githubRef = if ($null -ne $env:EVENT_REF) { [string]$env:EVENT_REF } else { '' }
+          $refName = if ($null -ne $env:REF_NAME) { [string]$env:REF_NAME } else { '' }
+          $inputTag = if ($null -ne $env:INPUT_TAG) { [string]$env:INPUT_TAG } else { '' }
+
+          $tauriConf = Get-Content -LiteralPath "apps/desktop/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+          $rawManifestVersion = [string]$tauriConf.version
+          if ($rawManifestVersion -cmatch '[\x00-\x1F\x7F]') {
+            throw "Invalid version containing control characters in apps/desktop/src-tauri/tauri.conf.json"
+          }
+          $manifestVersion = $rawManifestVersion.Trim()
+          if ([string]::IsNullOrWhiteSpace($manifestVersion)) {
+            throw "Failed to read version from apps/desktop/src-tauri/tauri.conf.json"
+          }
+
+          $shouldCreateRelease = 'false'
+          if ($eventName -eq 'push' -and $githubRef.StartsWith('refs/tags/v', [System.StringComparison]::Ordinal)) {
+            if ($refName -cmatch '[\x00-\x1F\x7F]') {
+              throw "Invalid release tag ref containing control characters."
+            }
+            $tag = $refName.Trim()
+            $shouldCreateRelease = 'true'
+          } elseif ($eventName -eq 'workflow_dispatch' -and -not [string]::IsNullOrWhiteSpace($inputTag)) {
+            if ($inputTag -cmatch '[\x00-\x1F\x7F]') {
+              throw "Invalid release tag input containing control characters."
+            }
+            $tag = $inputTag.Trim()
+            if ($tag -cnotmatch '^[vV](?=[0-9])') {
+              $tag = "v$tag"
+            }
+            $shouldCreateRelease = 'true'
+          } else {
+            $tag = "v$manifestVersion"
+            $shouldCreateRelease = 'false'
+          }
+
+          $version = $tag -creplace '^[vV](?=[0-9])', ''
+          $tag = "v$version"
+
+          if ($version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?\z') {
+            throw "Invalid release version resolved from tag '$tag': '$version'"
+          }
+
+          if ($shouldCreateRelease -eq 'true' -and $version -cne $manifestVersion) {
+            throw "Release tag version '$version' differs from tauri.conf.json version '$manifestVersion'."
+          }
+
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          [System.IO.File]::AppendAllText(
+            $env:GITHUB_ENV,
+            "RELEASE_TAG=$tag`nRELEASE_VERSION=$version`nSHOULD_CREATE_RELEASE=$shouldCreateRelease`n",
+            $utf8NoBom
+          )
+          Write-Host "Resolved RELEASE_TAG=$tag, RELEASE_VERSION=$version, SHOULD_CREATE_RELEASE=$shouldCreateRelease"
+
+      - name: Require passing Linux and Windows CI for the exact release commit
+        if: env.SHOULD_CREATE_RELEASE == 'true'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const sha = (await exec.getExecOutput('git', ['rev-parse', 'HEAD'])).stdout.trim();
+            const branch = process.env.DEFAULT_BRANCH;
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner, repo, workflow_id: 'ci.yml', head_sha: sha, branch, event: 'push', per_page: 1
+            });
+            const run = data.workflow_runs[0];
+            if (!run || run.head_sha !== sha || run.head_branch !== branch ||
+                run.status !== 'completed' || run.conclusion !== 'success') {
+              throw new Error('Release blocked: latest mainline CI for ' + sha + ' is missing or not green.');
+            }
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner, repo, run_id: run.id, filter: 'latest', per_page: 100
+            });
+            for (const name of ['Linux (Ubuntu) - Rust & Frontend', 'Windows (x64) - Rust & Tauri Build']) {
+              const matches = jobs.filter(j => j.name === name);
+              if (matches.length !== 1 || matches[0].status !== 'completed' || matches[0].conclusion !== 'success') {
+                throw new Error('Release blocked: required CI job did not pass: ' + name);
+              }
+            }
+            // target_commitish only controls creation of a new tag. Reject an existing tag on another commit.
+            let ref;
+            try {
+              ref = await github.rest.git.getRef({owner, repo, ref: 'tags/' + process.env.RELEASE_TAG});
+            } catch (e) {
+              if (e.status !== 404) throw e;
+            }
+            if (ref) {
+              let obj = ref.data.object;
+              while (obj.type === 'tag') {
+                obj = (await github.rest.git.getTag({owner, repo, tag_sha: obj.sha})).data.object;
+              }
+              if (obj.type !== 'commit' || obj.sha !== sha) throw new Error('Release tag already points at another commit.');
+            }
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify Rust lockfile and workspace check
+        run: cargo check --locked --workspace
+
+      - name: Build and stage onigiri-mcp sidecar binary
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          cargo build --locked --release --bin onigiri-mcp
+          $mcpSrc = "target/release/onigiri-mcp.exe"
+          if (-not (Test-Path -LiteralPath $mcpSrc -PathType Leaf)) {
+            throw "Built MCP sidecar not found at $mcpSrc"
+          }
+          $binDir = "apps/desktop/src-tauri/binaries"
+          New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+          Copy-Item -LiteralPath $mcpSrc -Destination (Join-Path $binDir "onigiri-mcp-x86_64-pc-windows-msvc.exe") -Force
+
+      - name: Build desktop frontend
+        run: pnpm --dir apps/desktop build
+
+      - name: Build Windows NSIS installer (Tauri v2 with onigiri-mcp sidecar)
+        run: pnpm --dir apps/desktop tauri build --bundles nsis --config src-tauri/tauri.sidecar.conf.json
+
+      - name: Stage NSIS installer and package portable ZIP
+        shell: pwsh
+        run: ./scripts/stage-windows.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Verify portable ZIP and SHA256SUMS.txt
+        shell: pwsh
+        run: ./scripts/verify-windows.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Test installation, first launch, portable storage and removal
+        shell: pwsh
+        timeout-minutes: 8
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./scripts/smoke-windows.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Upload Windows release artifacts (workflow backup)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-x64-release-${{ env.RELEASE_VERSION }}
+          path: |
+            dist-release/onigiri-${{ env.RELEASE_VERSION }}-windows-x64-setup.exe
+            dist-release/onigiri-${{ env.RELEASE_VERSION }}-windows-x64-portable.zip
+            dist-release/SHA256SUMS.txt
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Create Draft GitHub Release
+        if: env.SHOULD_CREATE_RELEASE == 'true'
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          name: Onigiri ${{ env.RELEASE_TAG }}
+          draft: true
+          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            dist-release/onigiri-${{ env.RELEASE_VERSION }}-windows-x64-setup.exe
+            dist-release/onigiri-${{ env.RELEASE_VERSION }}-windows-x64-portable.zip
+            dist-release/SHA256SUMS.txt
+          body: |
+            ## Windows x64
+
+            | Download · 下载 | Usage · 使用方式 |
+            | --- | --- |
+            | `onigiri-${{ env.RELEASE_VERSION }}-windows-x64-setup.exe` | Install for the current user. · 为当前 Windows 用户安装。 |
+            | `onigiri-${{ env.RELEASE_VERSION }}-windows-x64-portable.zip` | Extract to a writable folder. · 完整解压到可写目录即可使用。 |
+
+            Open **Settings → Browser Kernels** to download or import an engine. Engines are distributed separately under their own terms. Back up the complete data folder before upgrading.
+
+            在「设置 → 浏览器内核」中下载或导入内核。内核需单独获取，分别遵循上游许可。升级前请备份完整数据目录。
+
+            ### Verify your download · 校验下载文件
+
+            These builds are unsigned. SmartScreen may warn about an unknown publisher. Compare the file hash with `SHA256SUMS.txt`. A matching hash alone does not verify the publisher.
+
+            程序尚未签名，SmartScreen 可能提示发布者未知。请将文件哈希与 `SHA256SUMS.txt` 核对。哈希一致仅能验证文件内容，无法验证发布者身份。
+
+            ```powershell
+            Get-Content .\SHA256SUMS.txt
+            (Get-FileHash .\onigiri-${{ env.RELEASE_VERSION }}-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+            (Get-FileHash .\onigiri-${{ env.RELEASE_VERSION }}-windows-x64-portable.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+            ```
+
+            [Community license · 社区许可](https://github.com/yuammi/onigiri/blob/${{ env.RELEASE_TAG }}/LICENSE) · [Privacy · 隐私](https://github.com/yuammi/onigiri/blob/${{ env.RELEASE_TAG }}/PRIVACY.md) · [Third-party notices · 第三方声明](https://github.com/yuammi/onigiri/blob/${{ env.RELEASE_TAG }}/THIRD_PARTY_NOTICES.txt)

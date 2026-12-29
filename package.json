@@ -1,0 +1,32 @@
+{
+  "name": "onigiri-workspace",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "check:env": "bash scripts/check-env.sh",
+    "verify:hygiene": "bash scripts/verify.sh hygiene",
+    "verify:rust-fast": "bash scripts/verify.sh rust-fast",
+    "verify:rust": "bash scripts/verify.sh rust",
+    "verify:ui": "bash scripts/verify.sh ui",
+    "verify:e2e-ui": "bash scripts/verify.sh e2e-ui",
+    "verify:all": "bash scripts/verify.sh all",
+    "rust:fmt": "cargo fmt --all -- --check",
+    "rust:clippy": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+    "rust:test": "cargo test --locked --workspace",
+    "dev": "pnpm --filter desktop dev",
+    "typecheck": "pnpm --filter desktop typecheck",
+    "test": "pnpm --filter desktop test",
+    "build": "pnpm --filter desktop build",
+    "desktop:dev": "pnpm --filter desktop dev",
+    "desktop:typecheck": "pnpm --filter desktop typecheck",
+    "desktop:test": "pnpm --filter desktop test",
+    "desktop:build": "pnpm --filter desktop build",
+    "tauri": "pnpm --filter desktop tauri"
+  }
+}

@@ -1,0 +1,197 @@
+/* Tactile Native Light & Dark Semantic Design Tokens
+ * Warm glazed surfaces paired with
+ * oklab foreground-alpha tints, multi-layer soft shadows, and frosted floating
+ * chrome. Strictly zero external fonts/CDNs; multi-theme presets override via theme.ts.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Surfaces (Continuous light canvas with white controls and cards) */
+  --bg-canvas: #FBF7F3;
+  --bg-surface: #FFFCF8;
+  --bg-surface-subtle: #F5EEE7;
+  --bg-surface-hover: #EFE6DD;
+  --bg-surface-active: #E8DCD1;
+
+  /* Hairlines & Borders */
+  --border-hairline: rgba(73, 42, 16, 0.08);
+  --border-strong: rgba(73, 42, 16, 0.16);
+
+  /* Typography */
+  --text-primary: #251B15;
+  --text-secondary: #554942;
+  --text-muted: #78695F;
+  --text-inverse: #FFFFFF;
+
+  /* Primary action */
+  --cta-primary-bg: #301F16;
+  --cta-primary-hover: #493326;
+  --cta-primary-text: #FFFFFF;
+
+  /* Accent (overridden by colorful theme presets) */
+  --accent: #301F16;
+  --accent-hover: #493326;
+  --accent-subtle: rgba(48, 31, 22, 0.08);
+  --accent-text: #251B15;
+
+  /* Semantic Status (calibrated >= 4.5:1 on light canvas) */
+  --status-ok: #15803D;
+  --status-ok-bg: rgba(22, 163, 74, 0.09);
+  --status-ok-border: rgba(22, 163, 74, 0.24);
+
+  --status-warn: #B45309;
+  --status-warn-bg: rgba(217, 119, 6, 0.1);
+  --status-warn-border: rgba(217, 119, 6, 0.28);
+
+  --status-danger: #DC2626;
+  --status-danger-bg: rgba(220, 38, 38, 0.09);
+  --status-danger-border: rgba(220, 38, 38, 0.24);
+
+  --status-idle: #A49990;
+
+  /* Dynamic oklab foreground-alpha tints (adapts cleanly across every preset) */
+  --tint-subtle: color-mix(in oklab, var(--text-primary) 4.2%, transparent);
+  --tint-hover: color-mix(in oklab, var(--text-primary) 6.8%, transparent);
+  --tint-active: color-mix(in oklab, var(--text-primary) 10.5%, transparent);
+  --tint-card: color-mix(in oklab, var(--text-primary) 3.4%, var(--bg-canvas));
+  --tint-header: color-mix(in oklab, var(--text-primary) 2.8%, var(--bg-canvas));
+  --tint-divider: color-mix(in oklab, var(--text-primary) 7.5%, transparent);
+  --tint-input: color-mix(in oklab, var(--text-primary) 5.2%, transparent);
+  --tint-input-hover: color-mix(in oklab, var(--text-primary) 8.2%, transparent);
+
+  /* Tactile Multi-Stop Elevation Shadows */
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 3.5px color-mix(in oklab, var(--text-primary) 42%, transparent);
+  --surface-sheen: linear-gradient(to bottom, rgb(255 255 255 / 55%), transparent 60%, rgb(119 65 18 / 6%));
+  --shadow-pill:
+    0 3px 7px -3px rgba(73, 42, 16, 0.24),
+    0 1px 1.5px rgba(73, 42, 16, 0.1),
+    0 0 0 1px var(--border-hairline),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-cta:
+    0 4px 9px -3px rgba(73, 42, 16, 0.28),
+    0 1px 2px rgba(73, 42, 16, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --shadow-popover:
+    0 18px 44px -12px rgba(73, 42, 16, 0.18),
+    0 4px 12px -2px rgba(73, 42, 16, 0.08),
+    0 0 0 1px rgba(73, 42, 16, 0.06);
+  --backdrop-scrim: rgba(39, 25, 17, 0.28);
+
+  /* Fonts (offline SIL OFL Geist Variable + crisp native CJK sans fallbacks; prefer standard YaHei metrics over condensed YaHei UI) */
+  --font-sans: "Geist Variable", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Microsoft YaHei UI", "Hiragino Sans GB", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", "Microsoft YaHei UI", monospace;
+
+  /* Motion Curves & Timings */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-soft: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 115ms;
+  --dur-popup: 150ms;
+  --dur-feedback: 190ms;
+  --dur-normal: 165ms;
+  --dur-slide: 190ms;
+
+  /* Radii (concentric tactile scale: sm 8px -> md 10px -> lg 14px) */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-popover: 12px;
+  --radius-card: 16px;
+  --radius-dock: 18px;
+  --radius-dialog: 22px;
+
+  /* Logical pixels, scaled together by the desktop zoom setting. */
+  --type-page: 19px;
+  --control-xs: 24px;
+  --control-sm: 30px;
+  --control-md: 34px;
+  --control-toolbar: 36px;
+
+  /* Keep the brand, page headings and footer aligned on narrower windows. */
+  --page-gutter: clamp(20px, 3vw, 32px);
+
+  /* Scrollbars */
+  --scrollbar-thumb: color-mix(in oklab, var(--text-primary) 26%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--text-primary) 32%, transparent);
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Warm charcoal surfaces */
+  --bg-canvas: #1E1B1C;
+  --bg-surface: #292526;
+  --bg-surface-subtle: #302B2B;
+  --bg-surface-hover: #393333;
+  --bg-surface-active: #423A38;
+
+  /* Whisper-Thin Hairlines */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  /* Typography */
+  --text-primary: #FBF1E8;
+  --text-secondary: #D6C9BF;
+  --text-muted: #AFA198;
+  --text-inverse: #111318;
+
+  /* Primary action */
+  --cta-primary-bg: #F7EDE2;
+  --cta-primary-hover: #E9D8C7;
+  --cta-primary-text: #211915;
+
+  /* Accent (overridden by colorful theme presets) */
+  --accent: #F7EDE2;
+  --accent-hover: #E9D8C7;
+  --accent-subtle: rgba(247, 237, 226, 0.12);
+  --accent-text: #FBF1E8;
+
+  /* Semantic Status (macOS-calibrated low-glare tones) */
+  --status-ok: #4ADE80;
+  --status-ok-bg: rgba(74, 222, 128, 0.12);
+  --status-ok-border: rgba(74, 222, 128, 0.25);
+
+  --status-warn: #FBBF24;
+  --status-warn-bg: rgba(251, 191, 36, 0.12);
+  --status-warn-border: rgba(251, 191, 36, 0.25);
+
+  --status-danger: #F87171;
+  --status-danger-bg: rgba(248, 113, 113, 0.12);
+  --status-danger-border: rgba(248, 113, 113, 0.26);
+
+  --status-idle: #756B65;
+
+  /* Dynamic oklab foreground-alpha tints */
+  --tint-subtle: color-mix(in oklab, var(--text-primary) 4.8%, transparent);
+  --tint-hover: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  --tint-active: color-mix(in oklab, var(--text-primary) 12%, transparent);
+  --tint-card: color-mix(in oklab, var(--text-primary) 4.2%, var(--bg-canvas));
+  --tint-header: color-mix(in oklab, var(--text-primary) 4%, var(--bg-canvas));
+  --tint-divider: color-mix(in oklab, var(--text-primary) 8%, transparent);
+  --tint-input: color-mix(in oklab, var(--text-primary) 6.5%, transparent);
+  --tint-input-hover: color-mix(in oklab, var(--text-primary) 10%, transparent);
+
+  /* Tactile Multi-Stop Dark Elevation Shadows + Top Specular Highlight */
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 3.5px color-mix(in oklab, var(--text-primary) 48%, transparent);
+  --surface-sheen: linear-gradient(to bottom, rgb(255 240 222 / 8%), transparent 72%, rgb(0 0 0 / 9%));
+  --shadow-pill:
+    0 4px 9px -2px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-cta:
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --shadow-popover:
+    0 22px 52px -12px rgba(0, 0, 0, 0.72),
+    0 6px 16px -4px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.095),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --backdrop-scrim: rgba(0, 0, 0, 0.48);
+
+  /* Scrollbars */
+  --scrollbar-thumb: color-mix(in oklab, var(--text-primary) 26%, transparent);
+  --scrollbar-thumb-hover: color-mix(in oklab, var(--text-primary) 30%, transparent);
+}
