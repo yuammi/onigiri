@@ -503,7 +503,7 @@ impl ChromiumEngine {
 #[allow(dead_code)]
 enum OfflineCookieLock {
     Lease(Box<LeaseGuard>),
-    File(Option<fs::File>),
+    File(Option<crate::lease::ProfileLock>),
 }
 
 #[async_trait]

@@ -180,6 +180,8 @@ impl LeaseManager {
             }
         }
 
+        let lock_file = ProfileLock(lock_file);
+
         // Step 4: Acquire or reclaim SQLite `profile_leases` row while holding OS lock
         let (mgr_pid, mgr_start_time) = self.inspector.current_process_identity();
         let now = Utc::now().timestamp_millis();
@@ -230,7 +232,7 @@ impl LeaseManager {
                     stale_start_time = existing.process_start_time,
                     "reclaiming stale or reused-PID profile lease"
                 );
-                self.finish_detached(&existing, Some(&lock_file));
+                self.finish_detached(&existing, Some(&lock_file.0));
                 self.repo.replace_lease(&provisional)?;
 
                 Ok(guard(lock_file, provisional))
@@ -276,7 +278,7 @@ impl LeaseManager {
                 stale_pid = existing.pid,
                 "reclaiming stale lease during idle check"
             );
-            self.finish_detached(&existing, probe_lock.as_ref());
+            self.finish_detached(&existing, probe_lock.as_ref().map(|guard| &guard.0));
             self.repo.release_lease(profile_id)?;
         }
 
@@ -311,7 +313,7 @@ impl LeaseManager {
             stale_pid = existing.pid,
             "recovered stale profile lease"
         );
-        self.finish_detached(&existing, probe.as_ref());
+        self.finish_detached(&existing, probe.as_ref().map(|guard| &guard.0));
         self.repo.release_lease(profile_id)?;
         Ok(true)
     }
@@ -390,6 +392,19 @@ impl LeaseManager {
     }
 }
 
+/// Explicitly unlock a successful acquisition on all exit paths, including
+/// errors while checking a detached lease. On Unix a concurrent fork can
+/// retain the open file description until exec, so close alone is insufficient.
+pub(crate) struct ProfileLock(File);
+
+impl Drop for ProfileLock {
+    fn drop(&mut self) {
+        if let Err(err) = self.0.unlock() {
+            tracing::warn!(kind = ?err.kind(), "failed to unlock profile lock");
+        }
+    }
+}
+
 /// RAII exclusive lease guard owning `<DATA_ROOT>/profiles/<uuid>/profile.lock` and the
 /// SQLite `profile_leases` row.
 ///
@@ -401,7 +416,7 @@ pub struct LeaseGuard {
     policy: ClearOnExit,
     profile_id: Uuid,
     lease: ProfileLease,
-    lock_file: Option<File>,
+    lock_file: Option<ProfileLock>,
     repo: Arc<dyn StorageRepo>,
     released: bool,
 }
@@ -467,9 +482,11 @@ impl LeaseGuard {
             self.profile_id,
             engine,
             self.lease.clear_on_exit,
-            self.lock_file
+            &self
+                .lock_file
                 .as_ref()
-                .expect("active browser lease owns profile.lock"),
+                .expect("active browser lease owns profile.lock")
+                .0,
         );
         self.release()?;
         cleanup.map_err(|err| err.with_param("operation", "clear_on_exit"))
@@ -511,13 +528,13 @@ impl Drop for LeaseGuard {
 }
 
 /// Non-destructively probes a `profile.lock` file using `File::try_lock()`.
-/// Returns `Ok(Some(File))` (holding the temporary probe lock until dropped) if the file exists
+/// Returns `Ok(Some(ProfileLock))` (holding the temporary probe lock until dropped) if the file exists
 /// and is unlocked, `Ok(None)` if absent, or `Err(error_code)` if currently locked.
 pub(crate) fn probe_lock_file_nonblocking(
     lock_path: &Path,
     profile_id: Option<Uuid>,
     error_code: ErrorCode,
-) -> AppResult<Option<File>> {
+) -> AppResult<Option<ProfileLock>> {
     match fs::symlink_metadata(lock_path) {
         Ok(meta) => {
             if meta.file_type().is_symlink() || !meta.file_type().is_file() {
@@ -545,7 +562,7 @@ pub(crate) fn probe_lock_file_nonblocking(
         })?;
 
     match file.try_lock() {
-        Ok(()) => Ok(Some(file)),
+        Ok(()) => Ok(Some(ProfileLock(file))),
         Err(TryLockError::WouldBlock) => {
             let pid_str = profile_id
                 .map(|u| u.to_string())
@@ -863,6 +880,27 @@ mod tests {
         assert!(lock_path.exists(), "profile.lock must never be unlinked");
         let g2 = mgr.acquire(profile_id).expect("reacquire");
         g2.release().expect("release 2");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn dropped_probe_unlocks_even_when_a_child_inherited_the_handle() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("profile.lock");
+        File::create(&path).unwrap();
+        let probe = || probe_lock_file_nonblocking(&path, None, ErrorCode::ProfileAlreadyRunning);
+        let held = probe().unwrap().unwrap();
+        // dup and fork share the same open file description. Keep this copy open
+        // until after the next acquire, as can happen between fork and exec.
+        let inherited = held.0.try_clone().unwrap();
+        assert!(matches!(probe(), Err(err) if err.code == ErrorCode::ProfileAlreadyRunning));
+        drop(held);
+        let next = probe()
+            .expect("released probe must not block re-acquisition")
+            .unwrap();
+        drop(inherited);
+        assert!(matches!(probe(), Err(err) if err.code == ErrorCode::ProfileAlreadyRunning));
+        drop(next);
     }
 
     #[test]
