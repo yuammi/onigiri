@@ -216,6 +216,14 @@ impl ProfileService {
     }
 
     pub fn create_profile(&self, req: CreateProfileRequest) -> AppResult<ProfileDetailResponse> {
+        self.create_with_id(req, Uuid::new_v4())
+    }
+
+    pub(crate) fn create_with_id(
+        &self,
+        req: CreateProfileRequest,
+        id: Uuid,
+    ) -> AppResult<ProfileDetailResponse> {
         self.enforce_profile_capacity_gate()?;
 
         let name = req.name.trim().to_string();
@@ -282,7 +290,7 @@ impl ProfileService {
         self.sync_hardware_ua_for_engine(&mut hardware, engine_kind, kernel_version.as_deref())?;
 
         let avatar_icon = cfm_domain::models::normalize_avatar_icon(req.avatar_icon)?;
-        let id = Uuid::new_v4();
+
         let now = Utc::now().timestamp_millis();
 
         let profile = Profile {
@@ -372,7 +380,21 @@ impl ProfileService {
         id: Uuid,
         req: UpdateProfileRequest,
     ) -> AppResult<ProfileDetailResponse> {
+        self.update_checked(id, req, None)
+    }
+
+    pub(crate) fn update_checked(
+        &self,
+        id: Uuid,
+        req: UpdateProfileRequest,
+        expected: Option<i64>,
+    ) -> AppResult<ProfileDetailResponse> {
         let mut profile = self.require_active_profile(id)?;
+        if expected.is_some_and(|v| v != profile.revision) {
+            return Err(
+                AppError::new(ErrorCode::ValidationFailed).with_param("reason", "revision_changed")
+            );
+        }
         let now = Utc::now().timestamp_millis();
 
         if let Some(raw_name) = req.name {

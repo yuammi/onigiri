@@ -1120,3 +1120,69 @@ pub async fn recovery_reopen(
     window.app_handle().exit(0);
     Ok(())
 }
+
+use cfm_app::work::{assistant::ChatRequest, Receipt, WorkItem};
+
+#[tauri::command]
+#[specta::specta]
+pub async fn run_work(
+    window: Window,
+    state: State<'_, AppState>,
+    id: Uuid,
+    items: Vec<WorkItem>,
+) -> Result<Receipt, String> {
+    state
+        .work
+        .run(
+            state.ctx.clone(),
+            id,
+            items,
+            primary_monitor_metrics_from_window(&window),
+        )
+        .await
+        .map_err(String::from)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn work_history(state: State<'_, AppState>) -> Result<Vec<Receipt>, String> {
+    state.work.history(&state.ctx).map_err(String::from)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn cancel_work(state: State<'_, AppState>, id: Uuid) {
+    state.work.cancel(id)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn read_migration_sheet(
+    path: Option<String>,
+    text: String,
+) -> Result<Vec<Vec<String>>, String> {
+    tauri::async_runtime::spawn_blocking(move || cfm_app::work::sheet::read_sheet(path, text))
+        .await
+        .map_err(|_| "worker")?
+        .map_err(String::from)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn assistant_chat(
+    window: Window,
+    state: State<'_, AppState>,
+    input: ChatRequest,
+) -> Result<(), String> {
+    use tauri::Emitter;
+    if !state.ctx.vault().is_unlocked() {
+        return Err("locked".into());
+    }
+    let event = format!("assistant-{}", input.id);
+    state
+        .work
+        .chat(input, move |delta| {
+            let _ = window.emit(&event, delta);
+        })
+        .await
+}

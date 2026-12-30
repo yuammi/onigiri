@@ -25,6 +25,7 @@ use crate::events::AppCloseRequestedEvent;
 
 /// Managed Tauri application state holding [`AppContext`], [`LocalApiManager`], and exit-guard flags.
 pub struct AppState {
+    pub work: cfm_app::work::WorkHub,
     pub ctx: Arc<AppContext>,
     pub local_api: Arc<LocalApiManager>,
     pub allow_close: Arc<AtomicBool>,
@@ -36,6 +37,11 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
         .commands(collect_commands![
             // Bootstrap, App & Exit Guard
+            commands::run_work,
+            commands::work_history,
+            commands::cancel_work,
+            commands::read_migration_sheet,
+            commands::assistant_chat,
             commands::get_app_bootstrap,
             commands::get_running_profile_ids,
             commands::shutdown_all_running_profiles,
@@ -366,6 +372,7 @@ pub fn run() {
     let setup_local_api = Arc::clone(&local_api);
 
     let app_state = AppState {
+        work: Default::default(),
         ctx,
         local_api,
         allow_close: Arc::new(AtomicBool::new(false)),
@@ -493,7 +500,7 @@ mod tests {
     }
 
     #[test]
-    fn bindings_ts_contains_all_92_commands_7_events_and_55_error_codes() {
+    fn bindings_ts_contains_all_97_commands_7_events_and_55_error_codes() {
         let tmp = TempDir::new().expect("tempdir");
         let generated_path = tmp.path().join("bindings.ts");
         export_bindings_to(&generated_path).expect("export bindings");
@@ -501,6 +508,11 @@ mod tests {
 
         let required_commands = [
             // Bootstrap & App (3) + Exit Guard (2)
+            "run_work",
+            "work_history",
+            "cancel_work",
+            "read_migration_sheet",
+            "assistant_chat",
             "get_app_bootstrap",
             "get_running_profile_ids",
             "shutdown_all_running_profiles",
@@ -606,7 +618,7 @@ mod tests {
             "kill_all_agents",
             "blind_fill_profile_account",
         ];
-        assert_eq!(required_commands.len(), 92);
+        assert_eq!(required_commands.len(), 97);
         for cmd in required_commands {
             let needle = format!("\"{cmd}\"");
             assert!(

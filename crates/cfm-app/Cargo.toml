@@ -34,7 +34,12 @@ tracing-subscriber = { workspace = true }
 uuid = { workspace = true }
 zeroize = { workspace = true }
 
-[dev-dependencies]
+csv = "1.4"
+calamine = "0.41"
+encoding_rs = "0.8"
+url.workspace = true
+reqwest.workspace = true
+rusqlite.workspace = true
 tempfile = { workspace = true }
 zip = { workspace = true }
 

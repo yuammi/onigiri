@@ -1,5 +1,6 @@
 import {
   commands,
+  type WorkItem, type ChatRequest,
   type AccountTotpEntry,
   type AgentKeyRecord,
   type AppBootstrap,
@@ -102,6 +103,11 @@ export async function unwrapVoidIpc(
  * and throws a normalized `CfmAppError` on failure.
  */
 export const api = {
+  runWork: (id: string, items: WorkItem[]) => commands.runWork(id, items),
+  workHistory: () => commands.workHistory(),
+  cancelWork: (id: string) => commands.cancelWork(id),
+  readMigrationSheet: (path: string | null, text: string) => commands.readMigrationSheet(path, text),
+  assistantChat: (input: ChatRequest) => commands.assistantChat(input),
   // Bootstrap & Process Lifecycle (1–4)
   getAppBootstrap(): Promise<AppBootstrap> {
     return unwrapIpc(commands.getAppBootstrap());

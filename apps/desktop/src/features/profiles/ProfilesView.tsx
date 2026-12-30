@@ -1,3 +1,4 @@
+import { useWork } from "@/features/work/context";
 import { ProfileGrid } from "./ProfileGrid";
 import { LoadingStatus } from "@/components/ui/LoadingStatus";
 import { LaunchIssue } from "./LaunchIssue";
@@ -193,6 +194,7 @@ function isInteractiveCardTarget(target: EventTarget | null): boolean {
 }
 
 export function ProfilesView({ bootstrap }: ProfilesViewProps) {
+  const work = useWork();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -1013,6 +1015,11 @@ export function ProfilesView({ bootstrap }: ProfilesViewProps) {
   );
 
   const executeBatchLaunch = async (targets: ProfileListItem[]) => {
+    if (work) {
+      work.submit(targets.map(({ id }) => ({ kind: "launch", id })), targets.map(p => p.name));
+      setSelectedIds(new Set());
+      return;
+    }
     setBatchBusy(true);
     const succeededIds: string[] = [];
     const missingSummary: {
@@ -1074,6 +1081,11 @@ export function ProfilesView({ bootstrap }: ProfilesViewProps) {
   };
 
   const executeBatchStop = async (targets: ProfileListItem[]) => {
+    if (work) {
+      work.submit(targets.map(({ id }) => ({ kind: "stop", id })), targets.map(p => p.name));
+      setSelectedIds(new Set());
+      return;
+    }
     setBatchBusy(true);
     const succeededIds: string[] = [];
     try {
@@ -1127,6 +1139,13 @@ export function ProfilesView({ bootstrap }: ProfilesViewProps) {
 
   const handleBatchMoveGroup = async (groupId: string | null) => {
     if (selectedProfiles.length === 0) return;
+    if (work) {
+      work.submit(selectedProfiles.map(({id, revision}) => ({
+        kind: "edit", id, revision, patch: { group_id: groupId }
+      })), selectedProfiles.map(p => p.name));
+      setSelectedIds(new Set());
+      return;
+    }
     setBatchBusy(true);
     const succeededIds: string[] = [];
     try {
@@ -1174,6 +1193,13 @@ export function ProfilesView({ bootstrap }: ProfilesViewProps) {
 
   const handleBatchAssignProxy = async (proxyId: string | null) => {
     if (selectedProfiles.length === 0) return;
+    if (work) {
+      work.submit(selectedProfiles.map(({id, revision}) => ({
+        kind: "edit", id, revision, patch: { proxy_id: proxyId }
+      })), selectedProfiles.map(p => p.name));
+      setSelectedIds(new Set());
+      return;
+    }
     setBatchBusy(true);
     const succeededIds: string[] = [];
     try {

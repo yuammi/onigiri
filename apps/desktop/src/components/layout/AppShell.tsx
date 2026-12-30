@@ -1,3 +1,4 @@
+import { WorkCenter } from "@/features/work/WorkCenter";
 import { WorkspaceBoundary } from "@/components/ui/WorkspaceBoundary";
 import * as React from "react";
 import { Download } from "lucide-react";
@@ -74,6 +75,7 @@ export function AppShell({
       : null;
 
   return (
+    <WorkCenter>
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-bg-canvas text-text-primary">
       <WindowTitleBar
         brand={brand}
@@ -169,5 +171,6 @@ export function AppShell({
 
       <ToastViewport />
     </div>
+    </WorkCenter>
   );
 }

@@ -6,6 +6,7 @@ pub mod event_bus;
 pub mod logging;
 pub mod services;
 pub mod state;
+pub mod work;
 
 pub use cfm_engine::{lease::recovery_process_is_live, ScreenWorkArea};
 pub use dto::{
@@ -76,6 +77,70 @@ mod tests {
             )
         })
         .expect("open test AppContext")
+    }
+
+    #[tokio::test]
+    async fn work_import_retry_and_stale_edit_are_safe() {
+        use crate::work::{MigrationRow, WorkHub, WorkItem};
+        let temp = TempDir::new().unwrap();
+        let ctx = open_test_ctx(&temp);
+        let jobs = WorkHub::default();
+        let id = uuid::Uuid::new_v4();
+        let import = |name: &str| WorkItem::Import {
+            row: MigrationRow {
+                name: name.into(),
+                external: "external_01".into(),
+                source: "Sheet".into(),
+                group: "Studio".into(),
+                tags: vec!["Design".into()],
+                engine: EngineKind::Camoufox,
+                notes: "private note".into(),
+                urls: vec![],
+                proxy: None,
+            },
+        };
+        let report = jobs
+            .run(
+                ctx.clone(),
+                id,
+                vec![import("One"), import("Two")],
+                (None, None),
+            )
+            .await
+            .unwrap();
+        assert_eq!(report.failures, vec![(1, "duplicate".into())]);
+        assert!(jobs
+            .run(ctx.clone(), id, vec![import("Again")], (None, None))
+            .await
+            .is_err());
+        let svc = ctx.profile_service();
+        let list = svc.list_profiles(None).unwrap();
+        assert_eq!(list.len(), 1);
+        let p = &list[0].profile;
+        let edit = |name: &str| WorkItem::Edit {
+            id: p.id,
+            revision: p.revision,
+            patch: serde_json::json!({"name":name}),
+        };
+        let result = jobs
+            .run(
+                ctx.clone(),
+                uuid::Uuid::new_v4(),
+                vec![edit("Updated"), edit("Stale")],
+                (None, None),
+            )
+            .await
+            .unwrap();
+        assert_eq!(result.failures.len(), 1);
+        assert_eq!(
+            svc.get_profile_detail(p.id).unwrap().detail.profile.name,
+            "Updated"
+        );
+        let history = WorkHub::default().history(&ctx).unwrap();
+        assert_eq!(history.len(), 2);
+        assert!(!serde_json::to_string(&history)
+            .unwrap()
+            .contains("private note"));
     }
 
     fn write_sample_xpi(path: &Path, addon_id: &str, name: &str) {

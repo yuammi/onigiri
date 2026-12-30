@@ -383,7 +383,7 @@ fn open_copy(dir: &Path) -> AppResult<Connection> {
         .map_err(invalid)
 }
 
-fn prepare(dir: &Path) -> AppResult<RecoveryCounts> {
+pub(crate) fn prepare(dir: &Path) -> AppResult<RecoveryCounts> {
     let mut conn = open_copy(dir)?;
     let counts = verify(&conn)?;
     Database::apply_migrations_with(&mut conn, MIGRATIONS)?;
@@ -391,6 +391,7 @@ fn prepare(dir: &Path) -> AppResult<RecoveryCounts> {
     conn.execute_batch(
         "PRAGMA journal_mode=DELETE;
         DELETE FROM profile_leases;
+        DELETE FROM work_history WHERE json_extract(receipt,'$.phase') IN ('waiting','running');
         DELETE FROM app_settings WHERE key='local_api_enabled';
         UPDATE agent_keys SET revoked_at=unixepoch()*1000 WHERE revoked_at IS NULL;",
     )

@@ -38,6 +38,7 @@ portable.flag
 /trash/
 /logs/
 *.onp
+*.onb
 *.cfmp
 
 # === Environment & Secrets ===

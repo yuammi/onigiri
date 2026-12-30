@@ -534,6 +534,17 @@ impl SqliteStorageRepo {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|_| db_err("begin_update_profile"))?;
 
+        let current: Option<i64> = tx
+            .query_row(
+                "SELECT revision FROM profiles WHERE id=?1 AND deleted_at IS NULL",
+                [profile.id.to_string()],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(|_| db_err("check_edit_version"))?;
+        if current.is_some_and(|v| v != profile.revision) {
+            return Err(validation_err("revision", "revision_changed"));
+        }
         if let Some(gid) = profile.group_id {
             let exists: Option<i64> = tx
                 .query_row(

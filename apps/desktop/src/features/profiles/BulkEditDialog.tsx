@@ -1,3 +1,4 @@
+import { useWork } from "@/features/work/context";
 import { useSelectionPill } from "@/components/ui/SelectionPill";
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -139,6 +140,7 @@ export function BulkEditDialog({
   onApplied,
 }: BulkEditDialogProps) {
   const { t } = useTranslation();
+  const work = useWork();
   const selectionPill = useSelectionPill();
   const queryClient = useQueryClient();
   const pushToast = useUiStore((s) => s.pushToast);
@@ -234,17 +236,7 @@ export function BulkEditDialog({
     event.preventDefault();
     if (!anyEnabled || busy || profiles.length === 0) return;
 
-    setBusy(true);
-    let succeeded = 0;
-    let failed = 0;
-    let firstError: unknown = null;
-    let anyMutated = false;
-
-    try {
-      const targetProxyId = proxyId === SENTINEL_NONE ? null : proxyId;
-
-      for (const profile of profiles) {
-        const patch = buildProfilePatch(profile, {
+    const patchFor = (profile: ProfileListItem) => buildProfilePatch(profile, {
           editGroup,
           groupId,
           editKernel: kernelActive,
@@ -258,6 +250,26 @@ export function BulkEditDialog({
           removeTagIds,
         });
 
+    if (work) {
+      work.submit(profiles.map(profile => ({
+        kind: "edit", id: profile.id, revision: profile.revision,
+        patch: {...patchFor(profile), ...(editProxy ? { proxy_id: proxyId === SENTINEL_NONE ? null : proxyId } : {})}
+      })), profiles.map(p => p.name));
+      onOpenChange(false);
+      onApplied?.();
+      return;
+    }
+    setBusy(true);
+    let succeeded = 0;
+    let failed = 0;
+    let firstError: unknown = null;
+    let anyMutated = false;
+
+    try {
+      const targetProxyId = proxyId === SENTINEL_NONE ? null : proxyId;
+
+      for (const profile of profiles) {
+        const patch = patchFor(profile);
         try {
           if (Object.keys(patch).length > 0) {
             await api.updateProfile(profile.id, patch);

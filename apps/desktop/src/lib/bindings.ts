@@ -6,6 +6,11 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
+	runWork: (id: string, items: WorkItem[], options?: InvokeOptions) => typedError<Receipt, string>(__TAURI_INVOKE("run_work", { id, items }, options)),
+	workHistory: (options?: InvokeOptions) => typedError<Receipt[], string>(__TAURI_INVOKE("work_history", undefined, options)),
+	cancelWork: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_work", { id }, options),
+	readMigrationSheet: (path: string | null, text: string, options?: InvokeOptions) => typedError<string[][], string>(__TAURI_INVOKE("read_migration_sheet", { path, text }, options)),
+	assistantChat: (input: ChatRequest, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("assistant_chat", { input }, options)),
 	getAppBootstrap: (options?: InvokeOptions) => typedError<AppBootstrap, AppError>(__TAURI_INVOKE("get_app_bootstrap", undefined, options)),
 	getRunningProfileIds: (options?: InvokeOptions) => typedError<string[], AppError>(__TAURI_INVOKE("get_running_profile_ids", undefined, options)),
 	shutdownAllRunningProfiles: (options?: InvokeOptions) => typedError<number, AppError>(__TAURI_INVOKE("shutdown_all_running_profiles", undefined, options)),
@@ -304,6 +309,14 @@ export type CfmpExtensionRef = {
 	addon_id: string,
 	name: string,
 	version: string,
+};
+
+export type ChatRequest = {
+	id: string,
+	endpoint: string,
+	key: string,
+	model: string,
+	turns: Turn[],
 };
 
 /**  Pluggable CLI flag dialect for Chromium kernels (managed upstream or BYO local binary). */
@@ -650,6 +663,18 @@ export type LocalApiStatusResponse = {
 	mcp_binary_path?: string | null,
 };
 
+export type MigrationRow = {
+	source: string,
+	external: string,
+	name: string,
+	group: string,
+	tags: string[],
+	engine: EngineKind,
+	notes: string,
+	urls: string[],
+	proxy: string | null,
+};
+
 export type NetworkPolicy = {
 	auto_proxy_align: boolean,
 	strict_proxy: boolean | null,
@@ -897,6 +922,16 @@ export type ProxyUsage = {
 	profile_names: string[],
 };
 
+export type Receipt = {
+	id: string,
+	kind: string,
+	created: number,
+	phase: string,
+	total: number,
+	done: number,
+	failures: ([number, string])[],
+};
+
 export type RecoveryCatalog = {
 	rolling: BackupInfo[],
 	safety: BackupInfo[],
@@ -1038,6 +1073,11 @@ export type TrashProfileEntry = {
 	size_bytes: number | null,
 };
 
+export type Turn = {
+	role: string,
+	content: string,
+};
+
 export type UpdateProfileRequest = {
 	name?: string | null,
 	group_id?: string | null,
@@ -1155,6 +1195,8 @@ export type VaultStatusChanged = {
 };
 
 export type VaultStatusChangedEvent = VaultStatusChanged;
+
+export type WorkItem = { kind: "launch"; id: string } | { kind: "stop"; id: string } | { kind: "edit"; id: string; revision: number; patch: Value } | { kind: "import"; row: MigrationRow } | { kind: "backup"; path: string; password: string } | { kind: "restore"; path: string; parent: string; password: string };
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

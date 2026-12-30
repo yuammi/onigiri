@@ -12,6 +12,7 @@ pub mod extensions;
 pub mod paths;
 pub mod recovery;
 pub mod repo;
+pub mod snapshot;
 pub mod trash;
 mod zip_safe;
 

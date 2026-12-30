@@ -1,3 +1,4 @@
+import { useWork } from "@/features/work/context";
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -85,6 +86,7 @@ export function ExportImportModal({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
+  const work = useWork();
   const modalState = useUiStore((s) => s.exportImportModal);
   const closeModal = useUiStore((s) => s.closeExportImportModal);
   const liveStatuses = useUiStore((s) => s.liveStatuses);
@@ -324,6 +326,7 @@ export function ExportImportModal({
           </DialogHeader>
 
           <DialogBody className="space-y-4">
+            {work && !isExport && !importSummary && !submitting && <Button type="button" onClick={() => {closeModal();work.open("migration")}}>{t("work.migrateFile")}</Button>}
             {isExport && isRunning && (
               <div
                 role="alert"

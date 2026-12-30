@@ -45,6 +45,11 @@ pub(crate) const MIGRATIONS: &[Migration] = &[
         name: "0006_clear_on_exit",
         sql: include_str!("migrations/0006_clear_on_exit.sql"),
     },
+    Migration {
+        version: 7,
+        name: "0007_workspace",
+        sql: include_str!("migrations/0007_workspace.sql"),
+    },
 ];
 
 pub struct Database {

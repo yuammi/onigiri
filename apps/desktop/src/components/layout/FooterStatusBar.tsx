@@ -1,3 +1,4 @@
+import { WorkButtons } from "@/features/work/WorkCenter";
 import { createContext, type Ref } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Activity, Keyboard, RefreshCw } from "lucide-react";
@@ -127,7 +128,8 @@ export function FooterStatusBar({
       </div>
 
       {/* Right actions */}
-      <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+      <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+        <WorkButtons />
         <button
           type="button"
           data-testid="footer-shortcuts-btn"

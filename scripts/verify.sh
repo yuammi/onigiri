@@ -26,7 +26,7 @@ run_hygiene() {
     vault.key '**/vault.key' vault.meta.json '**/vault.meta.json' \
     portable.flag '**/portable.flag' \
     '*.pem' '*.key' '*.p12' '*.pfx' '*.bundle' '*.sqlite*' '.env*' '**/.env*' \
-    '*.onp' '*.cfmp' '*.db' '*.db-wal' '*.db-shm' '*.mmdb' \
+    '*.onp' '*.onb' '*.cfmp' '*.db' '*.db-wal' '*.db-shm' '*.mmdb' \
     PROJECT.md '**/PROJECT.md' TEST_INFRA.md '**/TEST_INFRA.md' TEST_READY.md '**/TEST_READY.md')"
   if [[ -n "$forbidden" ]]; then
     echo "::error::Forbidden local-only or sensitive files are tracked in git:" >&2

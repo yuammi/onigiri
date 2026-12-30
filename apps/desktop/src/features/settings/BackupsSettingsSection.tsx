@@ -1,3 +1,4 @@
+import { useWork } from "@/features/work/context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DatabaseBackup, FolderOpen, HardDrive, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -48,6 +49,7 @@ export function BackupsSettingsSection({ dataRoot }: { dataRoot: string }) {
   // Reveal a listed snapshot to open its containing folder. Revealing the
   // directory itself would select "backups" one level above the files.
   const latest = backups[0];
+  const work = useWork();
   const separator = dataRoot.includes("\\") ? "\\" : "/";
   const folder = [dataRoot.replace(/[\\/]+$/, ""), "db", "backups"].join(separator);
   const canReveal = Boolean(dataRoot && latest &&
@@ -107,6 +109,7 @@ export function BackupsSettingsSection({ dataRoot }: { dataRoot: string }) {
 
   return (
     <div className="min-w-0">
+      {work && <div className="px-4 pt-3"><Button onClick={() => work.open("snapshot")}>{t("work.snapshot")}</Button></div>}
       {/* Global Local Storage Breakdown */}
       <div
         data-testid="settings-storage-breakdown"

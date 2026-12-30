@@ -1,3 +1,4 @@
+import { useWork } from "@/features/work/context";
 import { useSelectionPill } from "@/components/ui/SelectionPill";
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -127,6 +128,7 @@ export function ProxyDistributionDialog({
   onApplied,
 }: ProxyDistributionDialogProps) {
   const { t } = useTranslation();
+  const work = useWork();
   const selectionPill = useSelectionPill();
   const queryClient = useQueryClient();
   const pushToast = useUiStore((s) => s.pushToast);
@@ -205,6 +207,14 @@ export function ProxyDistributionDialog({
   const handleApply = async () => {
     if (plan.pairs.length === 0 || busy) return;
 
+    if (work) {
+      work.submit(plan.pairs.map(({profileId,proxyId}) => ({
+        kind: "edit", id: profileId, revision: profileMap.get(profileId)!.revision, patch: { proxy_id: proxyId }
+      })), plan.pairs.map(p => profileMap.get(p.profileId)!.name));
+      onOpenChange(false);
+      onApplied?.();
+      return;
+    }
     setBusy(true);
     let succeeded = 0;
     let failed = 0;

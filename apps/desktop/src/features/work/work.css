@@ -1,0 +1,308 @@
+.work-panel {
+  background:
+    radial-gradient(
+      ellipse 90% 210px at 7% 0%,
+      color-mix(in oklab, var(--glaze, #d48752) 12%, transparent),
+      transparent
+    ),
+    var(--bg-surface);
+  font-size: 13px;
+  line-height: 1.55;
+  container-type: inline-size;
+}
+.work-panel h3 {
+  font-size: 16px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.work-panel :is(p, small) {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.work-panel [role="alert"],
+.work-errors p {
+  color: var(--status-danger);
+}
+.work-panel small {
+  font-size: 12px;
+}
+.work-tabs {
+  margin: 6px 20px 16px;
+  display: flex;
+  padding: 4px;
+  gap: 2px;
+  background: var(--tint-subtle);
+  border-radius: var(--radius-pill, 999px);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+}
+.work-tabs button,
+.work-launch {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  white-space: nowrap;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  transition:
+    background-color 140ms,
+    color 140ms;
+}
+.work-tabs button {
+  flex: 1;
+}
+.work-tabs button:hover,
+.work-launch:hover {
+  background: var(--tint-hover);
+  color: var(--text-primary);
+}
+.work-tabs [aria-current] {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+.work-launch {
+  font-size: 11.5px;
+  padding: 4px 6px;
+  font-variant-numeric: tabular-nums;
+}
+.work-content {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  min-height: 0;
+  padding: 2px 16px 20px 20px;
+  flex: 1;
+}
+.work-stack,
+.work-intro,
+.work-chat,
+.work-config fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.work-intro {
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px 20px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(
+      ellipse at top,
+      color-mix(in oklab, #73a18f 15%, transparent),
+      transparent 85%
+    ),
+    var(--tint-subtle);
+}
+.work-intro svg {
+  color: var(--text-secondary);
+}
+.work-intro button {
+  margin-top: 8px;
+}
+.work-stack label,
+.work-config label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.work-stack label.work-row,
+.work-row {
+  display: flex;
+  min-width: 0;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.work-row :is(span, strong, label) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.work-row svg {
+  flex-shrink: 0;
+}
+.work-list .work-row {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  cursor: pointer;
+}
+.work-list input,
+.work-chat input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.work-panel summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.work-receipt {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.work-receipt:first-child {
+  padding-top: 4px;
+}
+.work-receipt progress {
+  accent-color: var(--accent);
+  width: 100%;
+  height: 6px;
+}
+.work-errors {
+  max-height: 240px;
+  overflow: auto;
+  line-height: 1.85;
+}
+.work-path {
+  background: var(--tint-input);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.work-chat {
+  height: 100%;
+  min-height: 380px;
+  gap: 12px;
+}
+.work-config {
+  max-height: 56%;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.work-messages {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  min-height: 48px;
+}
+.work-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 10px 2px;
+  margin-bottom: 12px;
+}
+.work-message.user {
+  max-width: 86%;
+  margin-left: auto;
+  width: fit-content;
+  padding: 10px 14px;
+  background: var(--bg-surface-subtle);
+  border-radius: 18px 18px 5px 18px;
+}
+.work-compose {
+  position: relative;
+}
+.work-compose textarea {
+  resize: none;
+  padding-right: 48px;
+}
+.work-compose button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+.work-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 4px;
+  vertical-align: middle;
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-content:not([hidden]),
+  .work-message {
+    animation: work-enter 180ms var(--ease-out-expo) both;
+  }
+  .work-caret {
+    animation: work-pulse 750ms ease-in-out infinite alternate;
+  }
+}
+@keyframes work-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes work-pulse {
+  to {
+    opacity: 0.15;
+  }
+}
+@container (max-width:410px) {
+  .work-tabs svg {
+    display: none;
+  }
+  .work-tabs {
+    margin-inline: 12px;
+  }
+  .work-tabs button {
+    font-size: 12px;
+  }
+}
+@container (max-width:320px) {
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+  .work-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: var(--radius-lg);
+  }
+}
+@media (max-width: 860px) {
+  .work-launch span {
+    display: none;
+  }
+}
+
+.work-config fieldset {
+  gap: 10px;
+}
+.work-config p {
+  font-size: 12px;
+}
+.work-chat .work-list {
+  max-height: 32vh;
+  overflow: auto;
+  margin-block: 10px;
+}
+@media (max-height: 680px) {
+  .work-content > .work-stack {
+    gap: 12px;
+  }
+  .work-intro {
+    padding: 16px;
+    gap: 6px;
+  }
+  .work-chat {
+    gap: 8px;
+  }
+}
