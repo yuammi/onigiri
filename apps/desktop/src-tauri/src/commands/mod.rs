@@ -1151,8 +1151,8 @@ pub async fn work_history(state: State<'_, AppState>) -> Result<Vec<Receipt>, St
 
 #[tauri::command]
 #[specta::specta]
-pub fn cancel_work(state: State<'_, AppState>, id: Uuid) {
-    state.work.cancel(id)
+pub fn cancel_work(state: State<'_, AppState>, id: Uuid) -> Result<bool, String> {
+    state.work.cancel(id).map_err(String::from)
 }
 
 #[tauri::command]

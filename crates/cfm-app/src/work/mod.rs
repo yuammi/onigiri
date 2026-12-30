@@ -141,14 +141,16 @@ impl WorkHub {
         }
         Ok(list)
     }
-    pub fn cancel(&self, id: Uuid) {
+    /// False means the job already finished or is no longer in this process.
+    pub fn cancel(&self, id: Uuid) -> Res<bool> {
         for map in [&self.active, &self.chats] {
-            if let Ok(m) = map.lock() {
-                if let Some(t) = m.get(&id) {
-                    t.cancel()
-                }
+            let active = map.lock().map_err(|_| "worker")?;
+            if let Some(token) = active.get(&id) {
+                token.cancel();
+                return Ok(true);
             }
         }
+        Ok(false)
     }
     pub async fn run(
         &self,

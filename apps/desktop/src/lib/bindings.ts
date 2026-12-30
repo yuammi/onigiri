@@ -8,7 +8,7 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 export const commands = {
 	runWork: (id: string, items: WorkItem[], options?: InvokeOptions) => typedError<Receipt, string>(__TAURI_INVOKE("run_work", { id, items }, options)),
 	workHistory: (options?: InvokeOptions) => typedError<Receipt[], string>(__TAURI_INVOKE("work_history", undefined, options)),
-	cancelWork: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_work", { id }, options),
+	cancelWork: (id: string, options?: InvokeOptions) => typedError<boolean, string>(__TAURI_INVOKE("cancel_work", { id }, options)),
 	readMigrationSheet: (path: string | null, text: string, options?: InvokeOptions) => typedError<string[][], string>(__TAURI_INVOKE("read_migration_sheet", { path, text }, options)),
 	assistantChat: (input: ChatRequest, options?: InvokeOptions) => typedError<null, string>(__TAURI_INVOKE("assistant_chat", { input }, options)),
 	getAppBootstrap: (options?: InvokeOptions) => typedError<AppBootstrap, AppError>(__TAURI_INVOKE("get_app_bootstrap", undefined, options)),

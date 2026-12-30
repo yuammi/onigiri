@@ -210,8 +210,9 @@ mod tests {
             ))
             .await
         );
-        hub.cancel(id);
+        assert!(hub.cancel(id).unwrap());
         assert_eq!(chat.await.unwrap_err(), "cancelled");
+        assert!(!hub.cancel(id).unwrap());
         server.join().unwrap();
     }
 }
