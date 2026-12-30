@@ -520,6 +520,18 @@ impl SqliteStorageRepo {
         tag_ids: Option<&[Uuid]>,
         extension_ids: Option<&[Uuid]>,
     ) -> Result<(), AppError> {
+        self.update_profile_edit_checked(profile, fp, tag_ids, extension_ids, None)
+    }
+
+    /// For deferred edits, check the revision inside the write transaction.
+    pub fn update_profile_edit_checked(
+        &self,
+        profile: &Profile,
+        fp: Option<&ProfileFingerprint>,
+        tag_ids: Option<&[Uuid]>,
+        extension_ids: Option<&[Uuid]>,
+        expected: Option<i64>,
+    ) -> Result<(), AppError> {
         if fp.is_some_and(|fp| fp.profile_id != profile.id) {
             return Err(validation_err("profile_id", "fingerprint_profile_mismatch"));
         }
@@ -534,16 +546,18 @@ impl SqliteStorageRepo {
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|_| db_err("begin_update_profile"))?;
 
-        let current: Option<i64> = tx
-            .query_row(
-                "SELECT revision FROM profiles WHERE id=?1 AND deleted_at IS NULL",
-                [profile.id.to_string()],
-                |r| r.get(0),
-            )
-            .optional()
-            .map_err(|_| db_err("check_edit_version"))?;
-        if current.is_some_and(|v| v != profile.revision) {
-            return Err(validation_err("revision", "revision_changed"));
+        if let Some(expected) = expected {
+            let current: Option<i64> = tx
+                .query_row(
+                    "SELECT revision FROM profiles WHERE id=?1 AND deleted_at IS NULL",
+                    [profile.id.to_string()],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(|_| db_err("check_edit_version"))?;
+            if current != Some(expected) {
+                return Err(validation_err("revision", "revision_changed"));
+            }
         }
         if let Some(gid) = profile.group_id {
             let exists: Option<i64> = tx

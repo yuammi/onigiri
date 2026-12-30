@@ -516,11 +516,12 @@ impl ProfileService {
             None
         };
 
-        self.ctx.repo().update_profile_edit(
+        self.ctx.repo().update_profile_edit_checked(
             &profile,
             updated_fp.as_ref(),
             req.tag_ids.as_deref(),
             req.extension_ids.as_deref(),
+            expected,
         )?;
 
         self.get_profile_detail(id)
